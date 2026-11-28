@@ -1,5 +1,84 @@
 <template>
+  <header class="site-header">
+    <div class="page-width">
+      <span class="site-name">After School</span>
+    </div>
+  </header>
+
   <main>
-    <h1>After-school lessons</h1>
+    <section class="catalogue-intro" aria-labelledby="page-title">
+      <div class="page-width intro-content">
+        <div>
+          <h1 id="page-title">Find your next class.</h1>
+          <p class="intro-note">Example lessons for a coursework demo.</p>
+        </div>
+        <dl v-if="lessons.length" class="catalogue-totals">
+          <div>
+            <dt>Lessons</dt>
+            <dd>{{ lessons.length }}</dd>
+          </div>
+          <div>
+            <dt>Locations</dt>
+            <dd>{{ locationCount }}</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="page-width catalogue" aria-label="Lessons">
+      <div v-if="isLoading" class="catalogue-status">
+        <p role="status">Loading lessons…</p>
+        <div class="loading-tiles" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+      <div v-else-if="errorMessage" class="catalogue-status">
+        <p role="alert">{{ errorMessage }}</p>
+        <button class="retry-button" type="button" v-on:click="loadLessons">Try again</button>
+      </div>
+      <p v-else-if="lessons.length === 0" class="catalogue-status">No lessons are available yet.</p>
+      <LessonList v-else :lessons="lessons" />
+    </section>
   </main>
 </template>
+
+<script>
+import { fetchLessons } from './api/lessons.js'
+import LessonList from './components/LessonList.vue'
+
+export default {
+  components: { LessonList },
+  data() {
+    return {
+      lessons: [],
+      isLoading: true,
+      errorMessage: '',
+    }
+  },
+  computed: {
+    locationCount() {
+      const locations = this.lessons.map((lesson) => lesson.location)
+      return new Set(locations).size
+    },
+  },
+  mounted() {
+    this.loadLessons()
+  },
+  methods: {
+    async loadLessons() {
+      this.isLoading = true
+      this.errorMessage = ''
+
+      try {
+        this.lessons = await fetchLessons()
+      } catch {
+        this.errorMessage = 'Lessons could not be loaded.'
+      } finally {
+        this.isLoading = false
+      }
+    },
+  },
+}
+</script>
