@@ -39,25 +39,43 @@
         <button class="retry-button" type="button" v-on:click="loadLessons">Try again</button>
       </div>
       <p v-else-if="lessons.length === 0" class="catalogue-status">No lessons are available yet.</p>
-      <LessonList v-else :lessons="lessons" />
+      <template v-else>
+        <LessonControls v-model:sort-by="sortBy" v-model:sort-direction="sortDirection" />
+        <LessonList :lessons="sortedLessons" />
+      </template>
     </section>
   </main>
 </template>
 
 <script>
 import { fetchLessons } from './api/lessons.js'
+import LessonControls from './components/LessonControls.vue'
 import LessonList from './components/LessonList.vue'
 
 export default {
-  components: { LessonList },
+  components: { LessonControls, LessonList },
   data() {
     return {
       lessons: [],
+      sortBy: 'topic',
+      sortDirection: 'asc',
       isLoading: true,
       errorMessage: '',
     }
   },
   computed: {
+    sortedLessons() {
+      const field = this.sortBy
+      const direction = this.sortDirection === 'asc' ? 1 : -1
+
+      return [...this.lessons].sort((first, second) => {
+        if (field === 'price' || field === 'space') {
+          return (first[field] - second[field]) * direction
+        }
+
+        return first[field].localeCompare(second[field]) * direction
+      })
+    },
     locationCount() {
       const locations = this.lessons.map((lesson) => lesson.location)
       return new Set(locations).size
