@@ -22,3 +22,7 @@ Start the Express API on port 3000 before opening Vue. The optional `VITE_API_UR
 `App.vue` requests lessons through `src/api/lessons.js`. `LessonList.vue` loops over the results with `v-for`, and `LessonCard.vue` shows the details and image for each lesson.
 
 `LessonControls.vue` sends the selected sort field and order to `App.vue`. `App.vue` stores the cart quantity for each lesson ID. The number on a card is the Atlas availability minus the quantity in the cart. `ShoppingCart.vue` lists the selected places and sends removal events back to `App.vue`.
+
+## Checkout flow
+
+`CheckoutForm.vue` validates the name and phone with JavaScript. `App.vue` assigns the checkout an order reference, then `src/api/orders.js` sends the POST and PUT requests. The same reference is reused on a retry. After confirmation, the app clears the cart and fetches the latest availability.

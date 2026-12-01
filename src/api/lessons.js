@@ -1,4 +1,4 @@
-const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/$/, '')
+import { apiUrl } from './apiUrl.js'
 
 export async function fetchLessons() {
   const response = await fetch(`${apiUrl}/lessons`)

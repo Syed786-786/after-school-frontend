@@ -19,6 +19,7 @@
   --register-line: #595d89;
   --availability-ink: #2d5d42;
   --availability-mark: #477c58;
+  --error-ink: #8b283b;
   font-family: 'Bricolage Grotesque', system-ui, sans-serif;
   color: var(--ink);
   background: var(--ground);
@@ -150,6 +151,24 @@ body {
 
 .catalogue-status p {
   margin: 0 0 14px;
+}
+
+.catalogue-notice {
+  margin: 0 0 22px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+
+.catalogue-notice p {
+  margin: 0;
+}
+
+.catalogue-notice p + p {
+  color: var(--ink-muted);
+  font-size: 0.875rem;
 }
 
 .action-button {

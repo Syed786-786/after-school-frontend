@@ -5,7 +5,7 @@
       <button
         class="action-button cart-toggle"
         type="button"
-        :disabled="cartCount === 0"
+        :disabled="cartCount === 0 || checkoutLocked"
         v-on:click="showCart = !showCart"
       >
         {{ showCart ? 'Back to lessons' : `Cart (${cartCount})` }}
@@ -13,7 +13,15 @@
     </div>
   </header>
 
-  <ShoppingCart v-if="showCart" :items="cartItems" v-on:remove-one="removeFromCart" />
+  <ShoppingCart
+    v-if="showCart"
+    :items="cartItems"
+    :checkout-busy="checkoutBusy"
+    :checkout-locked="checkoutLocked"
+    :checkout-error="checkoutError"
+    v-on:remove-one="removeFromCart"
+    v-on:checkout="checkout"
+  />
 
   <main v-else>
     <section class="catalogue-intro" aria-labelledby="page-title">
@@ -36,6 +44,12 @@
     </section>
 
     <section class="page-width catalogue" aria-label="Lessons">
+      <div v-if="confirmedOrderId" class="catalogue-notice" role="status">
+        <p><strong>Order submitted.</strong></p>
+        <p>Order reference {{ confirmedOrderId }}</p>
+      </div>
+      <p v-if="availabilityMessage" class="catalogue-notice" role="alert">{{ availabilityMessage }}</p>
+
       <div v-if="isLoading" class="catalogue-status">
         <p role="status">Loading lessons…</p>
         <div class="loading-tiles" aria-hidden="true">
@@ -59,6 +73,7 @@
 
 <script>
 import { fetchLessons } from './api/lessons.js'
+import { saveOrder, updateAvailability } from './api/orders.js'
 import LessonControls from './components/LessonControls.vue'
 import LessonList from './components/LessonList.vue'
 import ShoppingCart from './components/ShoppingCart.vue'
@@ -72,6 +87,11 @@ export default {
       sortDirection: 'asc',
       cartQuantities: {},
       showCart: false,
+      pendingOrder: null,
+      checkoutBusy: false,
+      checkoutError: '',
+      confirmedOrderId: '',
+      availabilityMessage: '',
       isLoading: true,
       errorMessage: '',
     }
@@ -109,6 +129,9 @@ export default {
     cartCount() {
       return this.cartItems.reduce((count, item) => count + item.quantity, 0)
     },
+    checkoutLocked() {
+      return this.pendingOrder !== null
+    },
     locationCount() {
       const locations = this.lessons.map((lesson) => lesson.location)
       return new Set(locations).size
@@ -123,6 +146,8 @@ export default {
       const quantity = this.cartQuantities[lessonId] || 0
 
       if (lesson && quantity < lesson.space) {
+        this.confirmedOrderId = ''
+        this.availabilityMessage = ''
         this.cartQuantities[lessonId] = quantity + 1
       }
     },
@@ -136,8 +161,51 @@ export default {
       }
 
       if (this.cartCount === 0) {
-        this.showCart = false
-        this.$nextTick(() => this.$refs.catalogueTitle.focus())
+        this.showCatalogue()
+      }
+    },
+    showCatalogue() {
+      this.showCart = false
+      this.$nextTick(() => this.$refs.catalogueTitle.focus())
+    },
+    async checkout(customer) {
+      if (this.checkoutBusy || this.cartCount === 0) return
+
+      if (!this.pendingOrder) {
+        this.pendingOrder = {
+          orderId: crypto.randomUUID(),
+          name: customer.name,
+          phone: customer.phone,
+          items: this.cartItems.map((item) => ({ lessonId: item._id, quantity: item.quantity })),
+        }
+      }
+
+      this.checkoutBusy = true
+      this.checkoutError = ''
+
+      try {
+        await saveOrder(this.pendingOrder)
+        await updateAvailability(this.pendingOrder.orderId)
+        this.confirmedOrderId = this.pendingOrder.orderId
+        this.pendingOrder = null
+        this.cartQuantities = {}
+        this.showCatalogue()
+        await this.loadLessons()
+      } catch (error) {
+        if (error.status === 409) {
+          this.pendingOrder = null
+          this.cartQuantities = {}
+          this.availabilityMessage = error.message
+          this.showCatalogue()
+          await this.loadLessons()
+        } else {
+          if (error.status === 400) this.pendingOrder = null
+          this.checkoutError = error.status
+            ? error.message
+            : 'Could not check the order. Try checkout again to reuse the same order.'
+        }
+      } finally {
+        this.checkoutBusy = false
       }
     },
     async loadLessons() {

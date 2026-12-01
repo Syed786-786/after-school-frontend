@@ -6,7 +6,7 @@
       </div>
     </section>
 
-    <section class="page-width catalogue" aria-label="Selected lessons">
+    <section class="page-width catalogue cart-layout" aria-label="Selected lessons and checkout">
       <div class="cart-panel">
         <ul class="cart-list" role="list">
           <li v-for="item in items" :key="item._id" class="cart-item">
@@ -22,6 +22,7 @@
               class="action-button remove-button"
               type="button"
               :aria-label="`Remove one place from ${item.topic}`"
+              :disabled="checkoutLocked"
               v-on:click="$emit('remove-one', item._id)"
             >
               Remove one place
@@ -34,18 +35,30 @@
           <strong>{{ formatPrice(total) }}</strong>
         </div>
       </div>
+
+      <CheckoutForm
+        :busy="checkoutBusy"
+        :locked="checkoutLocked"
+        :error-message="checkoutError"
+        v-on:checkout="$emit('checkout', $event)"
+      />
     </section>
   </main>
 </template>
 
 <script>
 import { formatPrice } from '../utils/formatPrice.js'
+import CheckoutForm from './CheckoutForm.vue'
 
 export default {
+  components: { CheckoutForm },
   props: {
     items: { type: Array, required: true },
+    checkoutBusy: { type: Boolean, required: true },
+    checkoutLocked: { type: Boolean, required: true },
+    checkoutError: { type: String, required: true },
   },
-  emits: ['remove-one'],
+  emits: ['remove-one', 'checkout'],
   computed: {
     total() {
       return this.items.reduce((sum, item) => sum + item.price * item.quantity, 0)
@@ -56,12 +69,24 @@ export default {
 </script>
 
 <style scoped>
+.cart-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+}
+
 .cart-panel {
-  max-width: 55rem;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--paper);
+}
+
+@media (max-width: 58rem) {
+  .cart-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .cart-list {
