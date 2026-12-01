@@ -26,3 +26,13 @@ Start the Express API on port 3000 before opening Vue. The optional `VITE_API_UR
 ## Checkout flow
 
 `CheckoutForm.vue` validates the name and phone with JavaScript. `App.vue` assigns the checkout an order reference, then `src/api/orders.js` sends the POST and PUT requests. The same reference is reused on a retry. After confirmation, the app clears the cart and fetches the latest availability.
+
+## Pages
+
+`HomePage.vue` renders the landing page. Its Browse courses link opens `#/courses`. Featured links open a specific course, and the cart uses `#/cart`. `App.vue` reads the URL hash and keeps the cart in memory when you move between pages.
+
+The landing photos illustrate example subjects and use the [Pexels license](https://www.pexels.com/license/). The source links are in the landing page's photo credits.
+
+## GitHub Pages
+
+Set the Pages source to **GitHub Actions** and add the HTTPS address of the Render service as the Actions variable `VITE_API_URL`. Run **Deploy Vue to GitHub Pages** in the Actions tab. The workflow builds the site under the repository's base path and deploys `dist/`.
