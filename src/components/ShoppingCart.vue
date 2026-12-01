@@ -2,7 +2,7 @@
   <main>
     <section class="catalogue-intro" aria-labelledby="cart-title">
       <div class="page-width intro-content">
-        <h1 id="cart-title">Shopping cart</h1>
+        <h1 id="cart-title" tabindex="-1">Shopping cart</h1>
       </div>
     </section>
 
@@ -25,6 +25,7 @@
               :disabled="checkoutLocked"
               v-on:click="$emit('remove-one', item._id)"
             >
+              <AppIcon name="minus" />
               Remove one place
             </button>
           </li>
@@ -48,10 +49,11 @@
 
 <script>
 import { formatPrice } from '../utils/formatPrice.js'
+import AppIcon from './AppIcon.vue'
 import CheckoutForm from './CheckoutForm.vue'
 
 export default {
-  components: { CheckoutForm },
+  components: { AppIcon, CheckoutForm },
   props: {
     items: { type: Array, required: true },
     checkoutBusy: { type: Boolean, required: true },

@@ -10,30 +10,27 @@
         loading="lazy"
         v-on:error="imageFailed = true"
       >
+      <div class="lesson-availability" :class="{ 'sold-out': lesson.space === 0 }">
+        <span class="availability-dot" aria-hidden="true"></span>
+        <p aria-live="polite">{{ availability }}</p>
+      </div>
     </div>
     <div class="lesson-details">
-      <div class="lesson-heading">
-        <div>
-          <h2>{{ lesson.topic }}</h2>
-          <p class="lesson-location">{{ lesson.location }}</p>
-        </div>
-        <p class="lesson-price">{{ price }}</p>
+      <h2>{{ lesson.topic }}</h2>
+      <p class="lesson-location"><AppIcon name="pin" />{{ lesson.location }}</p>
+      <div class="lesson-footer">
+        <p class="lesson-price">{{ price }}<span>per place</span></p>
+        <button
+          class="action-button lesson-action"
+          type="button"
+          :aria-label="`Add to Cart for ${lesson.topic}`"
+          :disabled="lesson.space <= 0"
+          v-on:click="$emit('add-to-cart', lesson._id)"
+        >
+          <AppIcon name="plus" />
+          Add to Cart
+        </button>
       </div>
-      <div class="lesson-availability">
-        <p aria-live="polite">{{ availability }}</p>
-        <span v-if="lesson.space <= 5" class="space-marks" aria-hidden="true">
-          <span v-for="place in 5" :key="place" :class="{ 'space-open': place <= lesson.space }"></span>
-        </span>
-      </div>
-      <button
-        class="action-button lesson-action"
-        type="button"
-        :aria-label="`Add to Cart for ${lesson.topic}`"
-        :disabled="lesson.space <= 0"
-        v-on:click="$emit('add-to-cart', lesson._id)"
-      >
-        Add to Cart
-      </button>
     </div>
   </article>
 </template>
@@ -41,8 +38,10 @@
 <script>
 import { lessonImageUrl } from '../api/lessons.js'
 import { formatPrice } from '../utils/formatPrice.js'
+import AppIcon from './AppIcon.vue'
 
 export default {
+  components: { AppIcon },
   props: {
     lesson: {
       type: Object,
@@ -72,15 +71,19 @@ export default {
 
 <style scoped>
 .lesson-card {
+  display: flex;
+  flex-direction: column;
   height: 100%;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--paper);
 }
 
 .lesson-photo {
-  aspect-ratio: 19 / 11;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.8;
   background: var(--placeholder);
 }
 
@@ -89,20 +92,26 @@ export default {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 230ms var(--ease-out);
 }
 
 .lesson-details {
-  padding: 18px 20px 15px;
-}
-
-.lesson-heading,
-.lesson-availability {
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
+  flex: 1;
+  flex-direction: column;
+  padding: 17px 18px 18px;
 }
 
-.lesson-heading h2 {
+.lesson-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.lesson-details h2 {
   margin: 0;
   font-size: 1.45rem;
   line-height: 1.15;
@@ -110,50 +119,84 @@ export default {
 }
 
 .lesson-location {
-  margin: 5px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 6px 0 0;
   color: var(--ink-muted);
+}
+
+.lesson-location svg {
+  width: 16px;
+  height: 16px;
+  color: var(--register);
 }
 
 .lesson-price {
   margin: 0;
   font-size: 1.24rem;
-  font-weight: 750;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  line-height: 1.12;
+}
+
+.lesson-price span {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 .lesson-availability {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  display: flex;
   align-items: center;
-  margin-top: 15px;
-  padding-top: 13px;
-  border-top: 1px solid var(--line);
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 999px;
   color: var(--availability-ink);
+  background: var(--availability-ground);
   font-size: 0.875rem;
-  font-weight: 650;
+  font-weight: 750;
 }
 
 .lesson-availability p {
   margin: 0;
 }
 
-.space-marks {
-  display: flex;
-  gap: 4px;
-}
-
-.space-marks span {
-  width: 12px;
-  height: 8px;
-  border-radius: 2px;
-  background: var(--line);
-}
-
-.space-marks .space-open {
+.availability-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
   background: var(--availability-mark);
 }
 
+.sold-out {
+  color: var(--ink-muted);
+  background: var(--ground);
+}
+
+.sold-out .availability-dot {
+  background: var(--ink-muted);
+}
+
 .lesson-action {
-  width: 100%;
-  margin-top: 14px;
+  padding-inline: 14px;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .lesson-card:hover img {
+    transform: scale(1.045);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lesson-photo img {
+    transition: none;
+  }
 }
 </style>

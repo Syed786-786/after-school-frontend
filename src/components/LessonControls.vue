@@ -35,7 +35,6 @@ export default {
   display: flex;
   justify-content: flex-end;
   gap: 16px;
-  margin-bottom: 22px;
 }
 
 .lesson-controls label {
@@ -68,7 +67,6 @@ export default {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-    margin-bottom: 16px;
   }
 
   .lesson-controls label {

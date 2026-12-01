@@ -2,26 +2,25 @@
 version: 1
 slug: "src-app-vue"
 primary_target: "src/App.vue"
-related_targets: ["src/components/LessonList.vue","src/components/LessonCard.vue","src/styles.css"]
+related_targets: ["src/components/LessonList.vue","src/components/LessonCard.vue","src/components/ShoppingCart.vue","src/components/CheckoutForm.vue","src/styles.css"]
 ---
 
-# Lesson catalogue
+# Course catalogue and checkout
 
 - Mode: Operate
-- Audience: parents and students comparing local after-school lessons on web and mobile.
-- Task: quickly identify the subject, location, price, and spaces left.
-- Content: live Atlas lessons and illustrative subject photographs.
+- Audience: parents and students comparing subjects, locations, prices and open places.
+- Task: choose places, review the cart, and submit an example order.
 
 ## Direction contract
 
-**THESIS** — Give each lesson the clarity of a line in a school register, with a photograph to make the subject easy to spot.
+**THESIS** — Keep subject photographs and the four lesson details easy to compare.
 
-**OWN-WORLD** — Registration blue anchors the masthead, a light lavender ground separates the catalogue, and green marks make available places visible. Use tabular numerals for the register details.
+**OWN-WORLD** — Use the landing page's cobalt and cool paper palette, with a green availability badge and consistent indigo line icons.
 
-**STORY** — See the catalogue size, recognise a subject, and compare its price, location, and open places. Each card uses the same reading order.
+**STORY** — Compare subjects, sort courses, add places, and take the cart through checkout. Text labels accompany decisions and counts.
 
-**FIRST VIEWPORT** — A slim wordmark and a full-width indigo title band sit above three equal columns. Photographs lead each card. Seat marks are paired with the written count. On mobile the card grid stacks and keeps the same order.
+**FIRST VIEWPORT** — The sticky wordmark, navigation and cart sit above the courses heading and sort controls. Photo-led cards lead into the price and Add to Cart action. Phones stack the cards and checkout form.
 
-**FORM** — School attendance register, grounded direction 7. seed:aa2eb2a69ea2a589.
+**FORM** — The school register's order carried into the redesigned course grid and cart. Original seed:aa2eb2a69ea2a589.
 
-**FINISH** — unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+**FINISH** — Verify live catalogue data, space changes, checkout and mobile layout.

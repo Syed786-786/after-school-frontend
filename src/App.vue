@@ -1,92 +1,91 @@
 <template>
-  <header class="site-header">
-    <div class="page-width">
-      <span class="site-name">After School</span>
-      <button
-        class="action-button cart-toggle"
-        type="button"
-        :disabled="cartCount === 0 || checkoutLocked"
-        v-on:click="showCart = !showCart"
-      >
-        {{ showCart ? 'Back to lessons' : `Cart (${cartCount})` }}
-      </button>
-    </div>
-  </header>
-
-  <ShoppingCart
-    v-if="showCart"
-    :items="cartItems"
-    :checkout-busy="checkoutBusy"
-    :checkout-locked="checkoutLocked"
-    :checkout-error="checkoutError"
-    v-on:remove-one="removeFromCart"
-    v-on:checkout="checkout"
+  <SiteHeader
+    :page="page"
+    :cart-count="cartCount"
+    :locked="checkoutLocked"
+    v-on:toggle-cart="toggleCart"
   />
 
-  <main v-else>
-    <section class="catalogue-intro" aria-labelledby="page-title">
-      <div class="page-width intro-content">
-        <div>
-          <h1 id="page-title" ref="catalogueTitle" tabindex="-1">Find your next class.</h1>
-          <p class="intro-note">Example lessons for a coursework demo.</p>
-        </div>
-        <dl v-if="lessons.length" class="catalogue-totals">
-          <div>
-            <dt>Lessons</dt>
-            <dd>{{ lessons.length }}</dd>
-          </div>
-          <div>
-            <dt>Locations</dt>
-            <dd>{{ locationCount }}</dd>
-          </div>
-        </dl>
-      </div>
-    </section>
+  <Transition name="screen">
+    <HomePage v-if="page === 'home'" />
 
-    <section class="page-width catalogue" aria-label="Lessons">
-      <div v-if="confirmedOrderId" class="catalogue-notice" role="status">
-        <p><strong>Order submitted.</strong></p>
-        <p>Order reference {{ confirmedOrderId }}</p>
-      </div>
-      <p v-if="availabilityMessage" class="catalogue-notice" role="alert">{{ availabilityMessage }}</p>
+    <ShoppingCart
+      v-else-if="page === 'cart'"
+      :items="cartItems"
+      :checkout-busy="checkoutBusy"
+      :checkout-locked="checkoutLocked"
+      :checkout-error="checkoutError"
+      v-on:remove-one="removeFromCart"
+      v-on:checkout="checkout"
+    />
 
-      <div v-if="isLoading" class="catalogue-status">
-        <p role="status">Loading lessons…</p>
-        <div class="loading-tiles" aria-hidden="true">
-          <span></span>
-          <span></span>
-          <span></span>
+    <main v-else>
+      <section class="catalogue-intro" aria-labelledby="page-title">
+        <div class="page-width intro-content">
+          <div>
+            <h1 id="page-title" tabindex="-1">Explore courses</h1>
+            <p class="intro-note">Example courses for the CST3144 coursework demo.</p>
+          </div>
         </div>
-      </div>
-      <div v-else-if="errorMessage" class="catalogue-status">
-        <p role="alert">{{ errorMessage }}</p>
-        <button class="action-button" type="button" v-on:click="loadLessons">Try again</button>
-      </div>
-      <p v-else-if="lessons.length === 0" class="catalogue-status">No lessons are available yet.</p>
-      <template v-else>
-        <LessonControls v-model:sort-by="sortBy" v-model:sort-direction="sortDirection" />
-        <LessonList :lessons="sortedLessons" v-on:add-to-cart="addToCart" />
-      </template>
-    </section>
-  </main>
+      </section>
+
+      <section class="page-width catalogue" aria-label="Lessons">
+        <div v-if="confirmedOrderId" class="catalogue-notice" role="status">
+          <p class="confirmation-title"><AppIcon name="check" /><strong>Order submitted.</strong></p>
+          <p>Order reference {{ confirmedOrderId }}</p>
+        </div>
+        <p v-if="availabilityMessage" class="catalogue-notice" role="alert">{{ availabilityMessage }}</p>
+
+        <div v-if="isLoading" class="catalogue-status">
+          <p role="status">Loading lessons…</p>
+          <div class="loading-tiles" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+        <div v-else-if="errorMessage" class="catalogue-status">
+          <p role="alert">{{ errorMessage }}</p>
+          <button class="action-button" type="button" v-on:click="loadLessons">Try again</button>
+        </div>
+        <p v-else-if="lessons.length === 0" class="catalogue-status">No lessons are available yet.</p>
+        <template v-else>
+          <div class="catalogue-toolbar">
+            <p>{{ lessons.length }} courses · {{ locationCount }} locations</p>
+            <LessonControls v-model:sort-by="sortBy" v-model:sort-direction="sortDirection" />
+          </div>
+          <LessonList :lessons="sortedLessons" v-on:add-to-cart="addToCart" />
+        </template>
+      </section>
+    </main>
+  </Transition>
 </template>
 
 <script>
 import { fetchLessons } from './api/lessons.js'
 import { saveOrder, updateAvailability } from './api/orders.js'
+import AppIcon from './components/AppIcon.vue'
+import HomePage from './components/HomePage.vue'
 import LessonControls from './components/LessonControls.vue'
 import LessonList from './components/LessonList.vue'
 import ShoppingCart from './components/ShoppingCart.vue'
+import SiteHeader from './components/SiteHeader.vue'
+
+// Hash links work when GitHub Pages serves the app from a repository subfolder.
+function pageFromHash() {
+  const route = window.location.hash.slice(2).split('/')[0]
+  return route === 'courses' || route === 'cart' ? route : 'home'
+}
 
 export default {
-  components: { LessonControls, LessonList, ShoppingCart },
+  components: { AppIcon, HomePage, LessonControls, LessonList, ShoppingCart, SiteHeader },
   data() {
     return {
       lessons: [],
       sortBy: 'topic',
       sortDirection: 'asc',
       cartQuantities: {},
-      showCart: false,
+      page: pageFromHash(),
       pendingOrder: null,
       checkoutBusy: false,
       checkoutError: '',
@@ -138,9 +137,50 @@ export default {
     },
   },
   mounted() {
+    window.addEventListener('hashchange', this.syncPage)
+    this.syncPage(false)
     this.loadLessons()
   },
+  beforeUnmount() {
+    window.removeEventListener('hashchange', this.syncPage)
+  },
   methods: {
+    syncPage(moveFocus = true) {
+      const page = pageFromHash()
+
+      if (this.page === 'cart' && this.checkoutLocked && page !== 'cart') {
+        window.history.replaceState(null, '', '#/cart')
+        return
+      }
+
+      if (page === 'cart' && this.cartCount === 0) {
+        window.history.replaceState(null, '', '#/courses')
+        this.page = 'courses'
+      } else {
+        this.page = page
+      }
+
+      if (moveFocus) {
+        window.scrollTo(0, 0)
+        this.$nextTick(this.focusPage)
+      }
+    },
+    focusPage() {
+      const courseId = window.location.hash.split('/')[2]
+      const course = this.page === 'courses' && courseId
+        ? document.getElementById(`course-${courseId}`)
+        : null
+
+      if (course) {
+        course.focus({ preventScroll: true })
+        course.scrollIntoView({ block: 'start' })
+      } else {
+        document.querySelector('main h1')?.focus({ preventScroll: true })
+      }
+    },
+    toggleCart() {
+      window.location.hash = this.page === 'cart' ? '/courses' : '/cart'
+    },
     addToCart(lessonId) {
       const lesson = this.lessons.find((lesson) => lesson._id === lessonId)
       const quantity = this.cartQuantities[lessonId] || 0
@@ -165,8 +205,7 @@ export default {
       }
     },
     showCatalogue() {
-      this.showCart = false
-      this.$nextTick(() => this.$refs.catalogueTitle.focus())
+      window.location.hash = '/courses'
     },
     async checkout(customer) {
       if (this.checkoutBusy || this.cartCount === 0) return
@@ -218,6 +257,9 @@ export default {
         this.errorMessage = 'Lessons could not be loaded.'
       } finally {
         this.isLoading = false
+        if (this.page === 'courses' && window.location.hash.startsWith('#/courses/')) {
+          this.$nextTick(this.focusPage)
+        }
       }
     },
   },
