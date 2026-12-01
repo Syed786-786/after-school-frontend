@@ -1,7 +1,7 @@
 <template>
   <ul class="lesson-list" role="list">
     <li v-for="lesson in lessons" :key="lesson._id">
-      <LessonCard :lesson="lesson" />
+      <LessonCard :lesson="lesson" v-on:add-to-cart="$emit('add-to-cart', $event)" />
     </li>
   </ul>
 </template>
@@ -17,5 +17,6 @@ export default {
       required: true,
     },
   },
+  emits: ['add-to-cart'],
 }
 </script>

@@ -20,23 +20,27 @@
         <p class="lesson-price">{{ price }}</p>
       </div>
       <div class="lesson-availability">
-        <p>{{ availability }}</p>
+        <p aria-live="polite">{{ availability }}</p>
         <span v-if="lesson.space <= 5" class="space-marks" aria-hidden="true">
           <span v-for="place in 5" :key="place" :class="{ 'space-open': place <= lesson.space }"></span>
         </span>
       </div>
+      <button
+        class="action-button lesson-action"
+        type="button"
+        :aria-label="`Add to Cart for ${lesson.topic}`"
+        :disabled="lesson.space <= 0"
+        v-on:click="$emit('add-to-cart', lesson._id)"
+      >
+        Add to Cart
+      </button>
     </div>
   </article>
 </template>
 
 <script>
 import { lessonImageUrl } from '../api/lessons.js'
-
-const currency = new Intl.NumberFormat('en-GB', {
-  style: 'currency',
-  currency: 'GBP',
-  trailingZeroDisplay: 'stripIfInteger',
-})
+import { formatPrice } from '../utils/formatPrice.js'
 
 export default {
   props: {
@@ -45,6 +49,7 @@ export default {
       required: true,
     },
   },
+  emits: ['add-to-cart'],
   data() {
     return { imageFailed: false }
   },
@@ -53,7 +58,7 @@ export default {
       return lessonImageUrl(this.lesson.image)
     },
     price() {
-      return currency.format(this.lesson.price)
+      return formatPrice(this.lesson.price)
     },
     availability() {
       const spaces = this.lesson.space
@@ -145,5 +150,10 @@ export default {
 
 .space-marks .space-open {
   background: var(--availability-mark);
+}
+
+.lesson-action {
+  width: 100%;
+  margin-top: 14px;
 }
 </style>

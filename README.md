@@ -20,3 +20,5 @@ Open http://localhost:5173 in your browser. Run `npm run build` to build the sit
 Start the Express API on port 3000 before opening Vue. The optional `VITE_API_URL` setting changes the API address when running or building the frontend.
 
 `App.vue` requests lessons through `src/api/lessons.js`. `LessonList.vue` loops over the results with `v-for`, and `LessonCard.vue` shows the details and image for each lesson.
+
+`LessonControls.vue` sends the selected sort field and order to `App.vue`. `App.vue` stores the cart quantity for each lesson ID. The number on a card is the Atlas availability minus the quantity in the cart. `ShoppingCart.vue` lists the selected places and sends removal events back to `App.vue`.
