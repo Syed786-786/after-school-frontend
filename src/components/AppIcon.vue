@@ -12,6 +12,7 @@
     focusable="false"
   >
     <path v-if="name === 'bag'" d="M5 8h14l1 13H4L5 8Zm4 1V6a3 3 0 0 1 6 0v3" />
+    <path v-else-if="name === 'menu'" d="M4 6h16M4 12h16M4 18h16" />
     <path v-else-if="name === 'arrow-right'" d="M4 12h15m-6-6 6 6-6 6" />
     <path v-else-if="name === 'arrow-left'" d="M20 12H5m6-6-6 6 6 6" />
     <path v-else-if="name === 'arrow-up-right'" d="M6 18 18 6M8 6h10v10" />
