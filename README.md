@@ -33,6 +33,10 @@ Start the Express API on port 3000 before opening Vue. The optional `VITE_API_UR
 
 The landing photos illustrate example subjects and use the [Pexels license](https://www.pexels.com/license/). The source links are in the landing page's photo credits.
 
+## Search and teachers
+
+`CourseFilters.vue` sends the search term and selected teacher ID to `App.vue`. The frontend passes them to the lesson API as query parameters. The API returns the matches, and the app keeps their IDs to decide which cards to show. Cart quantities still refer to the full lesson list, so filtering can hide a card while its places stay in the cart.
+
 ## GitHub Pages
 
 Set the Pages source to **GitHub Actions** and add the HTTPS address of the Render service as the Actions variable `VITE_API_URL`. Run **Deploy Vue to GitHub Pages** in the Actions tab. The workflow builds the site under the repository's base path and deploys `dist/`.

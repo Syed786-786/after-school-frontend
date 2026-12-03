@@ -50,11 +50,27 @@
         </div>
         <p v-else-if="lessons.length === 0" class="catalogue-status">No lessons are available yet.</p>
         <template v-else>
+          <CourseFilters :filters="filters" :teachers="teachers" v-on:filter="applyFilters" />
+          <div v-if="teacherError" class="catalogue-status">
+            <p role="alert">{{ teacherError }}</p>
+            <button class="action-button" type="button" v-on:click="loadTeachers">Retry teacher list</button>
+          </div>
+
           <div class="catalogue-toolbar">
-            <p>{{ lessons.length }} courses · {{ locationCount }} locations</p>
+            <p v-if="!isFiltering && !filterError" aria-live="polite">
+              {{ visibleLessons.length }} {{ visibleLessons.length === 1 ? 'course' : 'courses' }} ·
+              {{ locationCount }} {{ locationCount === 1 ? 'location' : 'locations' }}
+            </p>
             <LessonControls v-model:sort-by="sortBy" v-model:sort-direction="sortDirection" />
           </div>
-          <LessonList :lessons="sortedLessons" v-on:add-to-cart="addToCart" />
+
+          <p v-if="isFiltering" class="catalogue-status" role="status">Filtering courses…</p>
+          <div v-else-if="filterError" class="catalogue-status">
+            <p role="alert">{{ filterError }}</p>
+            <button class="action-button" type="button" v-on:click="applyFilters(filters)">Retry filters</button>
+          </div>
+          <p v-else-if="visibleLessons.length === 0" class="catalogue-status">No courses match your filters.</p>
+          <LessonList v-else :lessons="sortedLessons" v-on:add-to-cart="addToCart" />
         </template>
       </section>
     </main>
@@ -64,7 +80,9 @@
 <script>
 import { fetchLessons } from './api/lessons.js'
 import { saveOrder, updateAvailability } from './api/orders.js'
+import { fetchTeachers } from './api/teachers.js'
 import AppIcon from './components/AppIcon.vue'
+import CourseFilters from './components/CourseFilters.vue'
 import HomePage from './components/HomePage.vue'
 import LessonControls from './components/LessonControls.vue'
 import LessonList from './components/LessonList.vue'
@@ -78,10 +96,17 @@ function pageFromHash() {
 }
 
 export default {
-  components: { AppIcon, HomePage, LessonControls, LessonList, ShoppingCart, SiteHeader },
+  components: { AppIcon, CourseFilters, HomePage, LessonControls, LessonList, ShoppingCart, SiteHeader },
   data() {
     return {
       lessons: [],
+      teachers: [],
+      teacherError: '',
+      filters: { search: '', teacherId: '' },
+      matchingLessonIds: null,
+      filterRequest: 0,
+      isFiltering: false,
+      filterError: '',
       sortBy: 'topic',
       sortDirection: 'asc',
       cartQuantities: {},
@@ -96,11 +121,15 @@ export default {
     }
   },
   computed: {
+    visibleLessons() {
+      if (this.matchingLessonIds === null) return this.lessons
+      return this.lessons.filter((lesson) => this.matchingLessonIds.includes(lesson._id))
+    },
     sortedLessons() {
       const field = this.sortBy
       const direction = this.sortDirection === 'asc' ? 1 : -1
 
-      const availableLessons = this.lessons.map((lesson) => {
+      const availableLessons = this.visibleLessons.map((lesson) => {
         const quantity = this.cartQuantities[lesson._id] || 0
         return { ...lesson, space: lesson.space - quantity }
       })
@@ -132,7 +161,7 @@ export default {
       return this.pendingOrder !== null
     },
     locationCount() {
-      const locations = this.lessons.map((lesson) => lesson.location)
+      const locations = this.visibleLessons.map((lesson) => lesson.location)
       return new Set(locations).size
     },
   },
@@ -140,6 +169,7 @@ export default {
     window.addEventListener('hashchange', this.syncPage)
     this.syncPage(false)
     this.loadLessons()
+    this.loadTeachers()
   },
   beforeUnmount() {
     window.removeEventListener('hashchange', this.syncPage)
@@ -158,6 +188,10 @@ export default {
         this.page = 'courses'
       } else {
         this.page = page
+      }
+
+      if (page === 'courses' && window.location.hash.startsWith('#/courses/')) {
+        this.applyFilters({ search: '', teacherId: '' })
       }
 
       if (moveFocus) {
@@ -253,6 +287,7 @@ export default {
 
       try {
         this.lessons = await fetchLessons()
+        await this.applyFilters(this.filters)
       } catch {
         this.errorMessage = 'Lessons could not be loaded.'
       } finally {
@@ -260,6 +295,38 @@ export default {
         if (this.page === 'courses' && window.location.hash.startsWith('#/courses/')) {
           this.$nextTick(this.focusPage)
         }
+      }
+    },
+    async loadTeachers() {
+      this.teacherError = ''
+      try {
+        this.teachers = await fetchTeachers()
+      } catch {
+        this.teacherError = 'Teacher choices could not be loaded.'
+      }
+    },
+    async applyFilters(filters) {
+      this.filters = filters
+      this.filterError = ''
+      const request = ++this.filterRequest
+
+      if (!filters.search && !filters.teacherId) {
+        this.matchingLessonIds = null
+        this.isFiltering = false
+        return
+      }
+
+      this.isFiltering = true
+      try {
+        const matches = await fetchLessons(filters)
+        // Keep the full lesson list for the cart, even when a course is hidden.
+        if (request === this.filterRequest) {
+          this.matchingLessonIds = matches.map((lesson) => lesson._id)
+        }
+      } catch {
+        if (request === this.filterRequest) this.filterError = 'Courses could not be filtered.'
+      } finally {
+        if (request === this.filterRequest) this.isFiltering = false
       }
     },
   },
