@@ -30,47 +30,4 @@ export default {
 }
 </script>
 
-<style scoped>
-.lesson-controls {
-  display: flex;
-  justify-content: flex-end;
-  gap: 16px;
-}
-
-.lesson-controls label {
-  display: grid;
-  gap: 4px;
-  min-width: 10rem;
-  color: var(--ink-muted);
-  font-size: 0.875rem;
-  font-weight: 650;
-}
-
-.lesson-controls select {
-  width: 100%;
-  min-height: 44px;
-  padding: 7px 12px;
-  border: 1px solid var(--register-line);
-  border-radius: 8px;
-  color: var(--ink);
-  background: var(--paper);
-  font: inherit;
-}
-
-.lesson-controls select:focus-visible {
-  outline: 2px solid var(--register);
-  outline-offset: 2px;
-}
-
-@media (max-width: 42rem) {
-  .lesson-controls {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .lesson-controls label {
-    min-width: 0;
-  }
-}
-</style>
+<style scoped src="./LessonControls.css"></style>
