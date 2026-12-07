@@ -1,0 +1,82 @@
+.order-confirmation {
+  width: min(calc(100% - 32px), 27rem);
+  max-height: calc(100% - 32px);
+  padding: clamp(20px, 5vw, 32px);
+  border: 0;
+  border-radius: 16px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 20px 56px rgb(18 26 48 / 24%);
+  text-align: center;
+}
+
+.order-confirmation::backdrop {
+  background: rgb(18 26 48 / 58%);
+}
+
+.order-confirmation-mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-inline: auto;
+  border-radius: 50%;
+  color: var(--register);
+  background: var(--accent-soft);
+}
+
+.order-confirmation-mark svg {
+  width: 30px;
+  height: 30px;
+}
+
+.order-confirmation h2 {
+  margin: 16px 0 6px;
+  font-size: 2rem;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.order-confirmation p {
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.order-reference {
+  margin: 24px 0 20px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--ground);
+  text-align: left;
+}
+
+.order-reference dt {
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+.order-reference dd {
+  margin: 3px 0 0;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.order-confirmation .action-button {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .order-confirmation[open] {
+    animation: show-confirmation 190ms var(--ease-out) both;
+  }
+
+  @keyframes show-confirmation {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}

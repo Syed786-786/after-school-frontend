@@ -144,27 +144,6 @@ body {
   overflow-wrap: anywhere;
 }
 
-.catalogue-notice p {
-  margin: 0;
-}
-
-.catalogue-notice p + p {
-  color: var(--ink-muted);
-  font-size: 0.875rem;
-}
-
-.confirmation-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--availability-ink);
-}
-
-.confirmation-title svg {
-  width: 18px;
-  height: 18px;
-}
-
 .action-button {
   display: inline-flex;
   align-items: center;

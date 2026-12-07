@@ -30,10 +30,6 @@
       </section>
 
       <section class="page-width catalogue" aria-label="Lessons">
-        <div v-if="confirmedOrderId" class="catalogue-notice" role="status">
-          <p class="confirmation-title"><AppIcon name="check" /><strong>Order submitted.</strong></p>
-          <p>Order reference {{ confirmedOrderId }}</p>
-        </div>
         <p v-if="availabilityMessage" class="catalogue-notice" role="alert">{{ availabilityMessage }}</p>
 
         <div v-if="isLoading" class="catalogue-status">
@@ -75,17 +71,23 @@
       </section>
     </main>
   </Transition>
+
+  <OrderConfirmation
+    v-if="confirmedOrderId"
+    :order-id="confirmedOrderId"
+    v-on:close="closeOrderConfirmation"
+  />
 </template>
 
 <script>
 import { fetchLessons } from './api/lessons.js'
 import { saveOrder, updateAvailability } from './api/orders.js'
 import { fetchTeachers } from './api/teachers.js'
-import AppIcon from './components/AppIcon.vue'
 import CourseFilters from './components/CourseFilters.vue'
 import HomePage from './components/HomePage.vue'
 import LessonControls from './components/LessonControls.vue'
 import LessonList from './components/LessonList.vue'
+import OrderConfirmation from './components/OrderConfirmation.vue'
 import ShoppingCart from './components/ShoppingCart.vue'
 import SiteHeader from './components/SiteHeader.vue'
 
@@ -96,7 +98,7 @@ function pageFromHash() {
 }
 
 export default {
-  components: { AppIcon, CourseFilters, HomePage, LessonControls, LessonList, ShoppingCart, SiteHeader },
+  components: { CourseFilters, HomePage, LessonControls, LessonList, OrderConfirmation, ShoppingCart, SiteHeader },
   data() {
     return {
       lessons: [],
@@ -220,7 +222,6 @@ export default {
       const quantity = this.cartQuantities[lessonId] || 0
 
       if (lesson && quantity < lesson.space) {
-        this.confirmedOrderId = ''
         this.availabilityMessage = ''
         this.cartQuantities[lessonId] = quantity + 1
       }
@@ -240,6 +241,10 @@ export default {
     },
     showCatalogue() {
       window.location.hash = '/courses'
+    },
+    closeOrderConfirmation() {
+      this.confirmedOrderId = ''
+      this.$nextTick(this.focusPage)
     },
     async checkout(customer) {
       if (this.checkoutBusy || this.cartCount === 0) return

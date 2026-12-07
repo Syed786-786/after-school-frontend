@@ -15,6 +15,8 @@ Open http://localhost:5173 in your browser. Run `npm run build` to build the sit
 
 `index.html` provides the page container. `src/main.js` starts Vue and mounts `src/App.vue` into that container.
 
+Shared styles live in `src/styles.css`. Each component with its own styles loads a matching scoped `.css` file from `src/components/`.
+
 ## View the lesson catalogue
 
 Start the Express API on port 3000 before opening Vue. The optional `VITE_API_URL` setting changes the API address when running or building the frontend.
@@ -25,7 +27,7 @@ Start the Express API on port 3000 before opening Vue. The optional `VITE_API_UR
 
 ## Checkout flow
 
-`CheckoutForm.vue` validates the name and phone with JavaScript. `App.vue` assigns the checkout an order reference, then `src/api/orders.js` sends the POST and PUT requests. The same reference is reused on a retry. After confirmation, the app clears the cart and fetches the latest availability.
+`CheckoutForm.vue` validates the name and phone with JavaScript. `App.vue` assigns the checkout an order reference, then `src/api/orders.js` sends the POST and PUT requests. The same reference is reused on a retry. After confirmation, `OrderConfirmation.vue` opens a dialog with the order reference. The app clears the cart and refreshes availability. Choose **Continue to courses** or press **Esc** to close the dialog.
 
 ## Pages
 
